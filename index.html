@@ -3,80 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Motor Testing App V3</title>
+    <title>Motor Testing V4 (Universal Scanner)</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; padding: 10px; max-width: 800px; margin: 0 auto; }
-        h2 { text-align: center; color: #1a73e8; margin-bottom: 10px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #eef2f6; padding: 10px; max-width: 800px; margin: 0 auto; }
+        h2 { text-align: center; color: #0d47a1; margin-bottom: 10px; }
         
-        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
         
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .full-width { grid-column: span 2; }
         
-        label { display: block; margin-top: 5px; font-weight: bold; font-size: 13px; color: #555; }
+        label { display: block; margin-top: 8px; font-weight: bold; font-size: 13px; color: #444; }
         input, select { width: 100%; padding: 12px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
-        input:focus, select:focus { border-color: #1a73e8; outline: none; }
         
-        /* Calculated fields look different */
-        .calculated { background-color: #e8f0fe; font-weight: bold; color: #1a73e8; pointer-events: none; border: 1px solid #b3d7ff; }
+        /* Calculated Fields */
+        .calculated { background-color: #e3f2fd; font-weight: bold; color: #0d47a1; border: 1px solid #90caf9; pointer-events: none; }
 
-        button { width: 100%; padding: 15px; margin-top: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .btn-save { background-color: #1a73e8; color: white; }
-        .btn-save:hover { background-color: #1557b0; }
+        /* Buttons */
+        button { width: 100%; padding: 14px; margin-top: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-save { background-color: #0d47a1; color: white; }
+        .btn-scan { background-color: #ffca28; color: black; width: 100%; margin-top: 23px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-download { background-color: #2e7d32; color: white; }
+        .btn-clear { background-color: #c62828; color: white; margin-top: 10px; }
+
+        /* Scanner Box */
+        #reader { width: 100%; margin-bottom: 15px; display: none; border-radius: 8px; overflow: hidden; border: 5px solid #333; }
         
-        .btn-scan { background-color: #fbbc04; color: black; width: auto; margin-top: 4px; padding: 10px 20px; }
-        .btn-download { background-color: #28a745; color: white; }
-        .btn-clear { background-color: #dc3545; color: white; margin-top: 10px; }
-
-        /* Scanner & QR Styles */
-        #reader { width: 100%; margin-bottom: 15px; display: none; border-radius: 8px; overflow: hidden; }
-        #qr-container { text-align: center; margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; display: none; }
-        #qr-caption { margin-top: 10px; font-size: 12px; color: #666; white-space: pre-line; }
-
-        /* Table Styles */
+        /* Table */
         .table-container { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; white-space: nowrap; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 12px; white-space: nowrap; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
-        th { background: #f1f3f4; color: #333; }
+        th { background: #f5f5f5; }
 
-        @media (max-width: 600px) {
-            .form-grid { grid-template-columns: 1fr; }
-            .full-width { grid-column: span 1; }
-        }
+        /* QR Result */
+        #qr-container { text-align: center; margin-top: 10px; padding: 15px; background: #fff; display: none; border: 2px dashed #ccc; }
     </style>
 </head>
 <body>
 
-    <h2>Motor Testing Log</h2>
+    <h2>Motor Test Log V4</h2>
 
     <div class="card">
         <div id="reader"></div>
 
         <div class="form-grid">
-            <div>
-                <label>Date</label>
-                <input type="date" id="testDate">
-            </div>
-            <div>
-                <label>Technician Name</label>
-                <input type="text" id="techName" placeholder="Enter Name">
-            </div>
+            <div><label>Date</label><input type="date" id="testDate"></div>
+            <div><label>Technician</label><input type="text" id="techName" placeholder="Name"></div>
 
-            <div class="full-width">
+            <div style="grid-column: span 1;">
                 <label>Serial Number</label>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    <input type="text" id="serialNo" placeholder="Scan or Type Serial..." style="margin-top:0;">
-                    <button type="button" class="btn-scan" onclick="startScanner()">📷 Scan</button>
-                </div>
+                <input type="text" id="serialNo" placeholder="Scan or Type...">
+            </div>
+            <div style="grid-column: span 1;">
+                <button type="button" class="btn-scan" onclick="startScanner()">
+                    📷 SCAN
+                </button>
             </div>
 
             <div class="full-width">
                 <label>Motor Type</label>
                 <select id="motorType">
-                    <option value="" disabled selected>Select Motor Model</option>
+                    <option value="" disabled selected>-- Select Motor --</option>
                     <option value="Kit motor">Kit motor</option>
                     <option value="110motor 32mm">110motor 32mm</option>
                     <option value="110 motor 28mm">110 motor 28mm</option>
@@ -134,37 +124,67 @@
             </div>
         </div>
 
-        <button class="btn-save" onclick="saveLog()">✅ Save & Generate QR</button>
+        <button class="btn-save" onclick="saveLog()">✅ SAVE & GENERATE QR</button>
         
         <div id="qr-container">
-            <h3 style="margin: 0 0 10px 0;">Entry Saved!</h3>
-            <div id="qrcode" style="display: inline-block;"></div>
-            <div id="qr-caption"></div>
+            <h3 style="margin:0;">Entry Saved!</h3>
+            <p style="font-size:12px; color:#666;">QR contains Serial, CFM & Status</p>
+            <div id="qrcode" style="display: inline-block; margin-top:10px;"></div>
         </div>
     </div>
 
     <div class="card">
-        <h3>History (<span id="count">0</span>)</h3>
+        <h3>Log History (<span id="count">0</span>)</h3>
         <div class="table-container">
             <table id="logTable">
-                <thead>
-                    <tr>
-                        <th>Serial</th>
-                        <th>Motor</th>
-                        <th>CFM</th>
-                        <th>Pump</th>
-                        <th>Swing</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Serial</th><th>Motor</th><th>CFM</th><th>Result</th></tr></thead>
                 <tbody></tbody>
             </table>
         </div>
         <button class="btn-download" onclick="downloadCSV()">📥 Download Excel</button>
-        <button class="btn-clear" onclick="clearData()">🗑️ Clear All</button>
+        <button class="btn-clear" onclick="clearData()">🗑️ Reset</button>
     </div>
 
     <script>
-        // --- 1. Auto Calculation ---
+        // --- 1. CONFIGURATION FOR SCANNER ---
+        let html5QrCode;
+        
+        function startScanner() {
+            const readerDiv = document.getElementById("reader");
+            readerDiv.style.display = "block";
+            
+            html5QrCode = new Html5Qrcode("reader");
+
+            // This config enables BOTH Barcodes and QR Codes
+            const config = { 
+                fps: 10, 
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.0
+            };
+
+            // START SCANNING
+            html5QrCode.start(
+                { facingMode: "environment" }, 
+                config,
+                (decodedText) => {
+                    // SUCCESS: We found a code!
+                    document.getElementById('serialNo').value = decodedText;
+                    
+                    // Stop camera immediately
+                    html5QrCode.stop().then(() => {
+                        readerDiv.style.display = "none";
+                    });
+                },
+                (errorMessage) => { 
+                    // Scanning... (ignore errors while searching)
+                }
+            ).catch(err => {
+                alert("CAMERA ERROR: " + err + "\n\nNOTE: You MUST host this on GitHub/Netlify (HTTPS). Camera does not work on local files.");
+                readerDiv.style.display = "none";
+            });
+        }
+
+        // --- 2. CALCULATIONS ---
         const inputs = document.querySelectorAll('.calc-input');
         inputs.forEach(input => input.addEventListener('input', calculate));
         inputs.forEach(input => input.addEventListener('change', calculate));
@@ -184,46 +204,13 @@
             document.getElementById('finalCFM').value = cfm > 0 ? cfm.toFixed(2) : '';
         }
 
-        // --- 2. Scanning Logic (Requires HTTPS/GitHub Pages) ---
-        let html5QrCode;
-        function startScanner() {
-            const readerDiv = document.getElementById("reader");
-            readerDiv.style.display = "block";
-            
-            html5QrCode = new Html5Qrcode("reader");
-            html5QrCode.start(
-                { facingMode: "environment" }, 
-                { fps: 10, qrbox: { width: 250, height: 250 } },
-                (decodedText) => {
-                    // Success
-                    document.getElementById('serialNo').value = decodedText;
-                    stopScanner();
-                },
-                (errorMessage) => { 
-                    // Scanning... do nothing
-                }
-            ).catch(err => {
-                alert("Camera Error: " + err + "\n\nImportant: Camera only works if you host this on GitHub/Netlify (HTTPS). It will not work if you just open the file.");
-                readerDiv.style.display = "none";
-            });
-        }
-
-        function stopScanner() {
-            if(html5QrCode) {
-                html5QrCode.stop().then(() => {
-                    document.getElementById("reader").style.display = "none";
-                });
-            }
-        }
-
-        // --- 3. Save & QR Generation ---
+        // --- 3. SAVE & GENERATE QR ---
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('testDate').valueAsDate = new Date();
             renderTable();
         });
 
         function saveLog() {
-            // Gather Data
             const data = {
                 date: document.getElementById('testDate').value,
                 tech: document.getElementById('techName').value || "N/A",
@@ -244,20 +231,18 @@
                 remark: document.getElementById('remark').value
             };
 
-            if(!data.serial) { alert("Please enter or scan a Serial Number!"); return; }
+            if(!data.serial) { alert("⚠️ Scan or Enter Serial Number first!"); return; }
 
-            // Save to Storage
-            let logs = JSON.parse(localStorage.getItem('motorLogsV3')) || [];
+            // Save to Database (Local)
+            let logs = JSON.parse(localStorage.getItem('motorLogsV4')) || [];
             logs.unshift(data);
-            localStorage.setItem('motorLogsV3', JSON.stringify(logs));
+            localStorage.setItem('motorLogsV4', JSON.stringify(logs));
 
-            // Generate QR Display
-            generateQRDisplay(data);
-            
-            // Update Table
+            // Generate Output QR
+            generateOutputQR(data);
             renderTable();
             
-            // Optional: Clear Serial & Readings but keep Tech Name/Motor Type
+            // Clear inputs (Smart clear)
             document.getElementById('serialNo').value = "";
             document.getElementById('fpm1').value = ""; 
             document.getElementById('fpm2').value = "";
@@ -268,70 +253,61 @@
             document.getElementById('avgReading').value = "";
         }
 
-        function generateQRDisplay(data) {
+        function generateOutputQR(data) {
             const container = document.getElementById("qr-container");
             const qrDiv = document.getElementById("qrcode");
-            const caption = document.getElementById("qr-caption");
             
             container.style.display = "block";
-            qrDiv.innerHTML = ""; // Clear previous
+            qrDiv.innerHTML = "";
             
-            // What data is INSIDE the QR Code?
-            const qrContent = `SN: ${data.serial}\nMotor: ${data.motor}\nCFM: ${data.cfm}\nPump: ${data.pump}\nSwing: ${data.swing}\nDate: ${data.date}`;
+            // This is the data hidden inside the Result QR Code
+            const qrText = `SN:${data.serial}\nMotor:${data.motor}\nCFM:${data.cfm}\nStatus:${data.remark}`;
             
             new QRCode(qrDiv, {
-                text: qrContent,
-                width: 150,
-                height: 150
+                text: qrText,
+                width: 160,
+                height: 160
             });
             
-            caption.innerText = qrContent;
-            
-            // Scroll to QR
             container.scrollIntoView({behavior: "smooth"});
         }
 
-        // --- 4. Table & Excel Export ---
+        // --- 4. EXPORT & TABLE ---
         function renderTable() {
-            const logs = JSON.parse(localStorage.getItem('motorLogsV3')) || [];
+            const logs = JSON.parse(localStorage.getItem('motorLogsV4')) || [];
             const tbody = document.querySelector('#logTable tbody');
             document.getElementById('count').innerText = logs.length;
             tbody.innerHTML = "";
             
             logs.slice(0, 10).forEach(log => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${log.serial}</td>
-                        <td>${log.motor}</td>
-                        <td style="font-weight:bold; color:#1a73e8">${log.cfm}</td>
-                        <td>${log.pump}</td>
-                        <td>${log.swing}</td>
-                    </tr>`;
+                tbody.innerHTML += `<tr>
+                    <td>${log.serial}</td>
+                    <td>${log.motor}</td>
+                    <td style="font-weight:bold; color:#0d47a1">${log.cfm}</td>
+                    <td>${log.remark}</td>
+                </tr>`;
             });
         }
 
         function downloadCSV() {
-            const logs = JSON.parse(localStorage.getItem('motorLogsV3')) || [];
-            if(logs.length === 0) return alert("No data to download!");
+            const logs = JSON.parse(localStorage.getItem('motorLogsV4')) || [];
+            if(logs.length === 0) return alert("No data!");
 
             let csv = "Date,Technician,Serial No,Motor Type,FPM Readings,Multiplier,Avg Reading,Final CFM,Pump Status,Auto Swing,Remark\n";
-            
             logs.forEach(l => {
-                // Handle commas in text to avoid breaking CSV
-                const cleanRemark = l.remark.replace(/,/g, " ");
-                csv += `${l.date},${l.tech},${l.serial},${l.motor},"${l.fpm}",${l.multi},${l.avg},${l.cfm},${l.pump},${l.swing},"${cleanRemark}"\n`;
+                csv += `${l.date},${l.tech},${l.serial},${l.motor},"${l.fpm}",${l.multi},${l.avg},${l.cfm},${l.pump},${l.swing},"${l.remark}"\n`;
             });
             
             const link = document.createElement("a");
             link.href = encodeURI("data:text/csv;charset=utf-8," + csv);
-            link.download = "Motor_Logs_" + new Date().toISOString().slice(0,10) + ".csv";
+            link.download = "Motor_Log_" + new Date().toISOString().slice(0,10) + ".csv";
             document.body.appendChild(link);
             link.click();
         }
 
         function clearData() {
-            if(confirm("Delete all history? This cannot be undone.")) {
-                localStorage.removeItem('motorLogsV3');
+            if(confirm("Delete ALL data?")) {
+                localStorage.removeItem('motorLogsV4');
                 renderTable();
                 document.getElementById("qr-container").style.display = "none";
             }
